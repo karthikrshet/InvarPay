@@ -2,9 +2,15 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in InvarPay AI, please report it responsibly:
+If you discover a security vulnerability in InvarPay AI, please report it privately
+through GitHub:
 
-**Email:** security@invarpay.org  
+1. Open the repository's **Security** tab.
+2. Choose **Report a vulnerability**.
+3. Fill in the form. Only the maintainer can see the report.
+
+Direct link: https://github.com/karthikrshet/InvarPay/security/advisories/new
+
 **Response time:** We aim to respond within 48 hours.
 
 Please include:

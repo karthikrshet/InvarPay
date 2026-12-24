@@ -1,39 +1,24 @@
-import type { Metadata } from 'next'
-import './globals.css'
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+
+import "@fontsource-variable/anek-latin/standard.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: 'InvarPay AI — Invariant-First Autonomous Payment Operations',
-  description: 'AI-native payment reliability platform with strict finite-state machines, dual-entry ledger reconciliation, LangGraph dispute agents, and AST static analysis. Built for Razorpay AI Builder Showcase.',
-  keywords: ['InvarPay', 'Fintech', 'Razorpay', 'AI Builder', 'State Machine', 'LangGraph', 'Reconciliation', 'MCP', 'FastAPI', 'Next.js 14'],
-  robots: 'index, follow',
-}
+  title: "InvarPay",
+  description: "Finds out where the money is when a payment goes wrong, and proves it.",
+  icons: {
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b4a33'/%3E%3Cpath d='M7 10h18M7 16h18M7 22h11' stroke='%23dcefdc' stroke-width='3'/%3E%3C/svg%3E",
+  },
+};
+export const viewport: Viewport = { themeColor: "#0b4a33" };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>" />
-      </head>
-      <body>
-        <div className="disclaimer-banner">
-          <span>⚡ <strong>InvarPay AI</strong> — Official Submission for Razorpay AI Builder Showcase</span>
-          <span>•</span>
-          <span>Dual-Entry Ledger Invariants & State Machine Verification</span>
-          <span>•</span>
-          <span><strong>158 Passing Tests</strong></span>
-        </div>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
-  )
+  );
 }

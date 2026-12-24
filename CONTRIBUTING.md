@@ -1,58 +1,43 @@
-# Contributing to InvarPay AI
+# Contributing
 
-Thank you for your interest in contributing to InvarPay AI!
-
-## Before You Start
-
-1. Read [README.md](README.md) to understand the project
-2. Read [docs/security/threat-model.md](docs/security/threat-model.md)
-3. Read [docs/architecture/payment-state-machine.md](docs/architecture/payment-state-machine.md)
-4. Understand the safety invariants — these are non-negotiable
-
-## Development Setup
+You need [uv](https://docs.astral.sh/uv/), and Node 22 for the console.
 
 ```bash
-cp .env.example .env
-make setup
-make dev
+uv sync
+uv run pytest                                   # about 2 minutes
+uv run ruff check . && uv run ruff format . && uv run mypy
+uv run invarpay serve --demo                    # http://localhost:8000/docs
+cd apps/web && npm ci && npm run dev            # http://localhost:3000
 ```
 
-## Running Tests
+With PostgreSQL: `INVARPAY_TEST_POSTGRES=postgresql://... uv run pytest tests/test_api.py tests/test_programs.py`. That database is emptied.
 
-```bash
-make test            # All tests
-make test-unit       # Unit tests only
-make test-security   # Security tests
-make test-chaos      # Chaos tests
-```
+## Where things are
 
-**All tests must pass before submitting a PR.**
+| | |
+| --- | --- |
+| `desk.py` | Orders, payments, refunds, checks. Nothing else changes a payment |
+| `gate.py` | Which action with money is allowed |
+| `ledger.py`, `settlements.py`, `audit.py` | Books, reports, record |
+| `gateways/` | The sandbox, and Razorpay |
+| `investigator/` | Evidence, model, and the check of what it wrote |
+| `scan/` | The code scanner |
+| `lab/` | Stories, storm, bad AIs, and the demo page |
+| `api/`, `cli.py`, `mcp_server.py` | Three ways in. They contain no rules about money |
+| `apps/web/` | The console, a static site |
 
-## Code Standards
+## Rules that are not up for discussion
 
-- Python: PEP 8, type hints required, `ruff` for linting
-- TypeScript: ESLint, strict mode enabled
-- No commented-out code
-- No `TODO` without a linked issue
-- Tests required for new features
+1. Unknown is not failed.
+2. The intention is committed before the gateway is asked.
+3. Money is a whole number of paise. No decimals, also not for a moment.
+4. Only `desk.py` changes a payment, and only `ledger.py` writes entries.
+5. An AI never approves, and nothing that a stranger wrote decides anything.
 
-## Security Requirements (Non-Negotiable)
+## A pull request
 
-- Never commit real credentials (API keys, secrets, passwords)
-- Never store or log card data (PAN, CVV, expiry)
-- All new endpoints must have tenant isolation tests
-- New provider adapters must implement signature verification
-- Agent tools must pass through the policy engine
-- No LLM output may directly mutate payment state
-
-## PR Process
-
-1. Create a feature branch from `main`
-2. Write tests first (TDD encouraged)
-3. Run `make lint` and `make test`
-4. Submit PR with description of changes
-5. Wait for code review (at least 1 approval required)
-
-## License
-
-By contributing, you agree your contributions are licensed under the MIT license.
+- Something about money needs a story or a test that fails without your change.
+- Run `uv run invarpay storm --runs 200` and `uv run invarpay selftest`.
+- If you change a table: `uv run alembic revision --autogenerate -m "what"`, and set `SCHEMA` in `models.py`.
+- Numbers and tables in the documents come from the code: `uv run python scripts/readme.py`.
+- A new scanner rule needs a wrong and a right example in `scan/rules.py`. They are tests at the same time.

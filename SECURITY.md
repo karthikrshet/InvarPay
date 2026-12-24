@@ -1,51 +1,37 @@
-# Security Policy
+# Security
 
-## Reporting a Vulnerability
+## Report a problem
 
-If you discover a security vulnerability in InvarPay AI, please report it responsibly:
+Please report it in private, through GitHub:
 
-**Email:** security@invarpay.org  
-**Response time:** We aim to respond within 48 hours.
+1. Open the **Security** tab of this repository.
+2. Choose **Report a vulnerability**. [Direct link](https://github.com/karthikrshet/InvarPay/security/advisories/new)
+3. Say what an attacker can do, and how to see it. `invarpay serve --demo` is a good place to show it.
 
-Please include:
-- Description of the vulnerability
-- Steps to reproduce
-- Potential impact assessment
-- Any suggested mitigations
+Only the maintainer can read the report. You get an answer within 48 hours. Please do not open a public issue for it. If you like, you are named in the changelog when it is fixed.
 
-Do **not** open a public GitHub issue for security vulnerabilities.
+Only the newest version gets fixes.
 
-## Scope
+## What InvarPay protects against
 
-In scope:
-- Authentication bypass
-- Cross-tenant data access
-- Webhook signature bypass
-- Payment state manipulation
-- Credential exposure
-- Injection vulnerabilities (SQL, prompt)
+| Somebody who | Is stopped by |
+| --- | --- |
+| sends a forged webhook | HMAC over the raw bytes, compared in constant time, with a secret for each merchant |
+| sends an old webhook again | Nothing to stop: the same news twice changes nothing |
+| pays ₹1 for an order of ₹2,499 | An order is only paid when enough money arrived. What the browser says does not count |
+| clicks 20 times, or repeats a request | One lock for each merchant, and keys for repeated requests |
+| has an account at another shop on the same server | Every query names the merchant. A test tries every address with the ids of somebody else |
+| guesses passwords | Limits for each address and account, bcrypt, and the same answer for unknown accounts |
+| reads the database | Gateway keys are encrypted with `SECRET_KEY`, API keys are stored as hashes, and the traces of an order as keyed fingerprints. Contacts are removed from webhooks. No card data arrives here at all. Notes on orders and the buyer of a cart are stored as they are |
+| changes the database | The record shows which row, if the head was noted elsewhere |
+| writes instructions to the AI into an order | The AI is not believed, cannot approve, and cannot move money ([how](docs/ai.md)) |
+| has a stolen API key | Keys have single permissions, and none can approve a refund |
 
-Out of scope:
-- Rate limiting (not yet implemented in Phase 1)
-- DDoS attacks
-- Social engineering
+## What it does not protect against
 
-## Data Handling
-
-- No real payment credentials (card numbers, CVVs, UPI PINs) are stored
-- Provider credentials are encrypted at rest (AES-256)
-- All webhook secrets are hashed or encrypted
-- API key full values are shown only once on creation and hashed for storage
-- Audit logs are append-only with hash chaining
-- Test-mode Razorpay credentials (rzp_test_*) are never stored in code
-
-## Responsible Disclosure
-
-We follow a coordinated disclosure process:
-1. You report the vulnerability privately
-2. We acknowledge within 48 hours
-3. We work on a fix (typically within 30 days for critical issues)
-4. We release the fix and publicly credit the reporter (if desired)
-5. You may publish your findings after the fix is released
-
-Thank you for helping keep InvarPay AI secure.
+- **Whoever has the server** has `SECRET_KEY`, and with it everything.
+- **A rewritten record without a noted head.** Whoever may write to the database can compute a new chain. Note the head somewhere else.
+- **Many servers.** The limits for requests are counted by each process on its own. Behind several processes, put a limit into the proxy.
+- **A stolen session** works until it ends, by default 12 hours. Logging out only deletes it in the browser.
+- **Second factor.** There is none for people yet.
+- **Real money.** Live keys are refused in the code, and that should stay so until somebody else has reviewed it.

@@ -1,13 +1,19 @@
+# Render: New, Blueprint, choose this repository. Then set DEMO to 1 if you want the demo shop.
 services:
   - type: web
-    name: invarpay-api
-    env: python
-    buildCommand: "pip install -e ."
-    startCommand: "uvicorn apps.api.app.main:app --host 0.0.0.0 --port $PORT"
+    name: invarpay
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health/ready
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.0
-      - key: APP_ENV
-        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DEMO
+        sync: false
       - key: DATABASE_URL
-        value: sqlite:////tmp/payguard.db
+        fromDatabase: { name: invarpay-db, property: connectionString }
+databases:
+  - name: invarpay-db
+    plan: basic-256mb

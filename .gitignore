@@ -2,6 +2,7 @@
 .env
 *.pem
 *.key
+*.secret
 *.p12
 *.pfx
 secrets/
@@ -52,12 +53,11 @@ Thumbs.db
 .vscode/
 *.swp
 
-# Docker volumes
-postgres_data/
-redis_data/
+*.db-shm
+*.db-wal
+site/
+*.sarif
 
-# ML models (large binaries - use ml_models/ dir, not models/)
-ml_models/
 
 # Terraform
 *.tfstate

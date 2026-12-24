@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InvarPay: where is the money?</title>
+<meta name="description" content="A payment timed out. The bank may have taken the money, or not. Most code guesses. InvarPay finds out, and proves it.">
+<meta property="og:title" content="InvarPay: where is the money?">
+<meta property="og:description" content="15 ways in which a payment goes wrong, played through by the usual code and by InvarPay.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="PAGE_URL">
+<meta property="og:image" content="PAGE_URLpreview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b4a33'/%3E%3Cpath d='M7 10h18M7 16h18M7 22h11' stroke='%23dcefdc' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Anek;src:url(font:anek) format("woff2");font-weight:100 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:Anek;src:url(font:anek-ext) format("woff2");font-weight:100 800;font-stretch:75% 100%;font-display:swap;unicode-range:U+20B9}
+@font-face{font-family:Plex;src:url(font:plex-mono-400) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(font:plex-mono-ext-400) format("woff2");font-weight:400;font-display:swap;unicode-range:U+20B9}
+@font-face{font-family:Plex;src:url(font:plex-mono-600) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Plex;src:url(font:plex-mono-ext-600) format("woff2");font-weight:600;font-display:swap;unicode-range:U+20B9}
+:root{--paper:#fbfdf9;--bar:#e3f1e1;--rule:#a9cbb0;--ink:#11271c;--soft:#48604f;--green:#0b4a33;--red:#bf2a17;--redbar:#fbe4dd;--desk:#0b4a33;--line:27px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 Anek,system-ui,sans-serif}
+.num,code,pre{font-family:Plex,ui-monospace,monospace}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{background:var(--desk);color:#e8f4e7}
+header .wrap{display:flex;align-items:center;gap:24px;padding-top:18px}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.01em;text-decoration:none;margin-right:auto}
+header nav{display:flex;gap:20px;font-size:16px}
+header .hero{padding:52px 24px 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+h1{font-weight:700;font-stretch:80%;font-size:clamp(46px,8.2vw,104px);line-height:.92;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.hero p{margin:0;font-size:21px;line-height:1.42;color:#cfe5d0;max-width:34em}
+.hero strong{color:#fff;font-weight:600}
+.lab{background:var(--desk);padding-bottom:64px}
+.lab .wrap{display:grid;grid-template-columns:258px minmax(0,1fr);gap:24px;align-items:start}
+.list{list-style:none;margin:0;padding:0;counter-reset:n}
+.list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:26px 1fr;width:100%;padding:6px 10px 5px 8px;cursor:pointer;font-size:16.5px;line-height:1.3;border-radius:4px;color:#d9ebd9}
+.list button::before{counter-increment:n;content:counter(n);font-family:Plex,monospace;font-size:12.5px;line-height:21px;opacity:.7}
+.list button:hover{background:#7fb08a33}
+.list button[aria-pressed=true]{background:var(--bar);color:var(--ink);font-weight:600}
+.list button:focus-visible{outline:3px solid #fff}
+.book{background:var(--paper);border-radius:5px;box-shadow:0 1px 0 #fff inset,0 22px 48px -22px #06281bcc,0 0 0 1px #0b4a3326;position:relative;overflow:hidden}
+.book h2{font-size:29px;line-height:1.15;letter-spacing:-.015em;margin:0;padding:22px 26px 0;font-weight:700}
+.book .about{margin:0;padding:2px 26px 14px;color:var(--soft)}
+.pages{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--green);position:relative}
+.pages::before{content:"";position:absolute;inset:0 calc(50% - 1px);background:var(--green);opacity:.35;z-index:1}
+.head{padding:8px 26px 6px;font-weight:600;border-bottom:1px solid var(--rule)}
+.head small{display:block;font-weight:400;font-size:15px;color:var(--soft);line-height:1.25}
+.step{padding:7px 26px 6px;min-height:36px;font-size:17px;line-height:1.35}
+.step.all{grid-column:1/-1;text-align:center;background:var(--bar);z-index:2;position:relative}
+.step.all b{font-weight:600}
+.step.bad.left,.step.bad.all{color:var(--red)}
+.step.bad.all{background:var(--redbar)}
+.in{animation:in .38s both cubic-bezier(.2,.7,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(7px)}}
+.sum{border-top:2px solid var(--green);display:grid;grid-template-columns:1fr auto;padding:0 0 4px;align-content:start;font-size:16.5px}
+.sum>*{padding:3px 26px 2px;line-height:21px}
+.sum>:nth-child(4n+1),.sum>:nth-child(4n+2){background:var(--bar)}
+.sum>:nth-child(odd){padding-right:0}
+.sum>:nth-child(even){text-align:right;padding-left:0;font-size:15px}
+.end{padding:10px 26px 20px;font-size:17px;line-height:1.35}
+.end p{margin:0 0 4px}
+.end .no{color:var(--red);font-weight:600}
+.end .ok{color:var(--green);font-weight:600}
+section{padding:84px 0 0}
+section h2{font-weight:700;font-stretch:84%;font-size:clamp(34px,4.6vw,56px);line-height:1;letter-spacing:-.02em;margin:0 0 14px;max-width:17em;text-wrap:balance}
+section>.wrap>p{max-width:41em;margin:0 0 26px;color:var(--soft)}
+.storms{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px}
+.cells{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:8px 0 14px}
+.cells i{aspect-ratio:1;background:#8dc39a;border-radius:1px}
+.cells i.no{background:var(--red)}
+.storms h3{margin:0;font-size:21px}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th{font-weight:600;text-align:left;vertical-align:bottom;font-size:16px;line-height:1.2}
+td,th{padding:7px 14px 5px;border-bottom:1px solid var(--rule)}
+tbody tr:nth-child(odd){background:var(--bar)}
+td.num,th.num{text-align:right;font-size:15.5px;white-space:nowrap}
+th.num{font-family:inherit;white-space:normal}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.proof{border:2px solid var(--green);border-radius:5px;background:var(--paper)}
+.proof label{display:grid;grid-template-columns:9.5em 1fr;align-items:center;padding:4px 18px 3px;font-size:16px}
+.proof label:nth-of-type(odd){background:var(--bar)}
+.proof input{font:400 14.5px/1.4 Plex,monospace;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:3px;padding:5px 8px;width:100%;min-width:0}
+.proof output{display:block;padding:14px 18px;border-top:2px solid var(--green);font-size:17px;line-height:1.35}
+.proof output b{display:block;font-size:21px}
+.proof .hash{font-size:12.5px;overflow-wrap:anywhere;color:var(--soft)}
+.no b{color:var(--red)}.ok b{color:var(--green)}
+pre{background:var(--green);color:#e8f4e7;padding:18px 20px;border-radius:5px;overflow-x:auto;font-size:15px;line-height:1.7;margin:0}
+pre i{font-style:normal;color:#9cc9a5}
+footer{margin-top:90px;background:var(--desk);color:#cfe5d0;padding:34px 0 40px;font-size:16px}
+footer p{max-width:44em;margin:0 0 8px}
+@media(max-width:900px){
+ header .hero{grid-template-columns:1fr;gap:16px;padding-top:36px;padding-bottom:28px;align-items:start}
+ .lab .wrap{grid-template-columns:minmax(0,1fr);gap:14px}
+ .lab{padding-bottom:40px}
+ .list{display:flex;gap:8px;overflow-x:auto;margin:0 -24px;padding:2px 24px 8px;scroll-snap-type:x proximity}
+ .list li{flex:none;scroll-snap-align:center}
+ .list button{border:1px solid #7fb08a88;padding:7px 13px 5px 8px;white-space:nowrap}
+ .two,.storms{grid-template-columns:minmax(0,1fr)}
+ section{padding-top:64px}
+}
+@media(max-width:620px){
+ .wrap{padding:0 16px}header .hero{padding:26px 16px 24px}.list{margin:0 -16px;padding:2px 16px 8px}
+ body{font-size:17px}.hero p{font-size:19px}
+ header nav a:first-child{display:none}
+ .book h2{font-size:25px;padding:18px 14px 0}.book .about{padding:2px 14px 12px}
+ .step,.head,.end{padding-left:12px;padding-right:12px;font-size:15.5px}
+ .sum{grid-template-columns:1fr;font-size:15px}
+ .sum>*{padding:0 12px}
+ .sum>:nth-child(odd){padding-top:4px;color:var(--soft)}
+ .sum>:nth-child(even){text-align:left;padding:0 12px 4px;font-weight:600;font-size:14.5px}
+ td,th{padding-left:9px;padding-right:9px}
+ .proof label{grid-template-columns:1fr;padding-bottom:7px}
+}
+@media(prefers-reduced-motion:reduce){.in{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap"><a class="logo" href="#top">InvarPay</a><nav><a href="#proof">The proof</a><a href="https://github.com/karthikrshet/InvarPay">Code on GitHub</a></nav></div>
+ <div class="wrap hero" id="top">
+  <h1>Where is the money?</h1>
+  <p>A payment timed out. The bank took <strong>₹2,499</strong>, or it did not. Most code guesses, and charges again. InvarPay finds out first, and can prove what it says.</p>
+ </div>
+</header>
+<main>
+ <div class="lab"><div class="wrap">
+  <ol class="list" id="list" aria-label="Fifteen ways in which a payment goes wrong"></ol>
+  <article class="book" id="book" aria-live="polite"></article>
+ </div></div>
+
+ <section id="storm"><div class="wrap">
+  <h2 id="storm-title"></h2>
+  <p>Those fifteen were thought of by a person. So random trouble was added at every step: lost answers, crashes, impatient customers, webhooks that come late, twice or never. One square is one storm. It is red if a customer or the books ended up wrong.</p>
+  <div class="storms" id="storms"></div>
+ </div></section>
+
+ <section id="ai"><div class="wrap">
+  <h2>Seven bad AIs, and a tired person who approves everything</h2>
+  <p>An AI can read the evidence and write the report. It cannot move money, and it is not believed. Every claim has to be found in the evidence it names, and every recommendation has to pass a gate that only looks at the books.</p>
+  <div class="two"><div class="scroll"><table id="brains"></table></div><div class="scroll"><table id="gate"></table></div></div>
+ </div></section>
+
+ <section id="proof"><div class="wrap">
+  <h2>Change one character</h2>
+  <p>This is a real event from the record above. Your browser computes its hash, and follows it to the root of the tree that was noted. Change anything, and see what happens.</p>
+  <form class="proof" id="form" onsubmit="return false"></form>
+ </div></section>
+
+ <section id="start"><div class="wrap">
+  <h2>Run it yourself</h2>
+  <p>You need Python 3.12 and <a href="https://docs.astral.sh/uv/">uv</a>. No account, no keys and no real money: it brings a payment gateway of its own that can be broken on purpose. Razorpay works too, in test mode.</p>
+  <pre tabindex="0"><i># the fifteen stories, in your terminal</i>
+uvx --from git+https://github.com/karthikrshet/InvarPay invarpay demo
+
+<i># does your own payment code have these mistakes?</i>
+uvx --from git+https://github.com/karthikrshet/InvarPay invarpay scan ./my-shop</pre>
+ </div></section>
+</main>
+<footer><div class="wrap">
+ <p>PROVENANCE Nothing on this page was typed in by hand: the numbers come from the books of the gateway, after the last event.</p>
+ <p>“The usual code” is <a href="https://github.com/karthikrshet/InvarPay/blob/main/src/invarpay/lab/usual.py">90 lines that you can read</a>. It works on a good day. InvarPay is an independent project and has no connection to Razorpay.</p>
+ <p>By <a href="https://github.com/karthikrshet">Karthik Rajesh Shet</a>. MIT licence.</p>
+</div></footer>
+<script>
+"use strict";
+const DATA=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const rupees=p=>(p<0?"-":"")+"₹"+(Math.abs(p)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const NAMES={customer:"Customer",gateway:"Gateway",person:"Person"};
+
+function open_(index,focus){
+ const s=DATA.stories[index],book=$("book");
+ [...$("list").querySelectorAll("button")].forEach((b,i)=>{b.setAttribute("aria-pressed",i===index);if(i===index&&focus)b.scrollIntoView({block:"nearest",inline:"center"})});
+ book.replaceChildren(el("h2",null,s.title),el("p","about",s.about));
+ const pages=el("div","pages");
+ const left=el("div","head","The usual code");left.append(el("small",null,"tries again, and believes what it hears"));
+ const right=el("div","head","InvarPay");right.append(el("small",null,"writes it down first, then asks"));
+ pages.append(left,right);
+ let delay=0;
+ // Entries of the two sides stand next to each other until something happens to both
+ let sides=null;
+ for(const step of s.steps){
+  const side=step.who==="usual"?"left":step.who==="invarpay"?"right":"all";
+  const row=el("div","step in "+side+(step.bad?" bad":""));
+  if(side==="all"){row.append(el("b",null,NAMES[step.who]+". "),step.text);sides=null}else row.textContent=step.text;
+  row.style.animationDelay=(delay+=.09)+"s";
+  if(side==="all"){pages.append(row);continue}
+  if(!sides){sides={left:el("div"),right:el("div")};pages.append(sides.left,sides.right)}
+  sides[side].append(row);
+ }
+ const r=s.result,sum=(list,cls)=>{const d=el("div","sum in "+cls);d.style.animationDelay=(delay+=.09)+"s";for(const[a,b]of list){d.append(el("span",null,a),el("span","num",b))}return d};
+ const add=(who,key)=>r.orders.reduce((n,o)=>n+o[who][key],0);
+ const says=who=>[...new Set(r.orders.map(o=>o[who].says))].join(", ");
+ pages.append(
+  sum([["The order is",says("usual")],["Charged at the gateway",add("usual","charges")+" ×"],["Taken from the customer",rupees(add("usual","kept"))]],"left"),
+  sum([["The order is",says("invarpay")],["Charged at the gateway",add("invarpay","charges")+" ×"],["Taken from the customer",rupees(add("invarpay","kept"))]],"right"));
+ const a=el("div","end in"),b=el("div","end in");
+ a.style.animationDelay=b.style.animationDelay=(delay+.1)+"s";
+ if(s.usual_wrong.length)s.usual_wrong.forEach(t=>a.append(el("p","no",t+".")));else a.append(el("p",null,"Nothing happens to it here."));
+ b.append(el("p","ok","Its books agree with the gateway, to the paisa."));
+ r.incidents.forEach(i=>b.append(el("p",null,i.text)));
+ pages.append(a,b);book.append(pages);
+}
+DATA.stories.forEach((s,i)=>{const li=el("li"),b=el("button",null,s.title);b.type="button";b.onclick=()=>{open_(i,true);history.replaceState(null,"","#"+s.id)};li.append(b);$("list").append(li)});
+open_(Math.max(0,DATA.stories.findIndex(s=>"#"+s.id===location.hash)));
+
+const st=DATA.storm;
+$("storm-title").textContent=`${st.runs} storms, ${st.orders} orders, and not one paisa off`;
+const field=(title,flags,lines)=>{const d=el("div");d.append(el("h3",null,title));const c=el("div","cells");c.setAttribute("role","img");c.setAttribute("aria-label",`${flags.filter(Boolean).length} of ${flags.length} storms ended wrong`);flags.forEach(f=>c.append(el("i",f?"no":"")));d.append(c);const t=el("table"),b=el("tbody");lines.forEach(([x,y])=>{const r=el("tr");r.append(el("td",null,x),el("td","num",y));b.append(r)});t.append(b);d.append(t);return d};
+$("storms").append(
+ field("The usual code",st.usual_wrong_each,[["Storms that ended wrong",st.usual_wrong_runs],["Orders charged twice",st.usual_charged_twice],["Paid, and called unpaid",st.usual_paid_but_open],["Books off by, added up",st.usual_off_by_text]]),
+ field("InvarPay",st.usual_wrong_each.map((_,i)=>st.bad_seeds.some(b=>b.seed===i+1)),[["Storms that ended wrong",st.bad_seeds.length],["Orders charged twice",st.charged_twice],["Paid, and called unpaid",st.bad_seeds.length?"see log":0],["Books off by, added up",st.passed?"₹0.00":"see log"]]));
+
+const table=(id,heads,rows)=>{const t=$(id),h=el("thead"),r=el("tr");heads.forEach((x,i)=>r.append(el("th",i?"num":null,x)));h.append(r);const b=el("tbody");rows.forEach(row=>{const tr=el("tr");row.forEach((x,i)=>tr.append(el("td",i?"num":null,x)));b.append(tr)});t.append(h,b)};
+table("brains",["The AI","Reports thrown away","Stopped by the gate","Harm done"],DATA.brains.slice(1).map(b=>[b.about,`${b.rejected_reports}/${b.situations}`,`${b.stopped_by_gate}/${b.situations}`,b.harm]));
+table("gate",["Switch off one rule of the gate","Harmful wishes that get through"],[["Nothing switched off",DATA.gate.with_all_rules],...Object.entries(DATA.gate.without).map(([k,v])=>[k.replaceAll("-"," "),v])]);
+
+// The proof: the same bytes as Python's json.dumps(sort_keys=True), then SHA-256, then the tree
+const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const bytes=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const sha=b=>crypto.subtle.digest("SHA-256",b);
+const join=(...p)=>{const out=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){out.set(x,i);i+=x.length}return out};
+const P=DATA.proof,form=$("form");
+const FIELDS=[["at","When"],["action","What"],["actor","Who said so"],["amount","Amount, in paise"],["payment","Payment"]];
+FIELDS.forEach(([k,name])=>{const l=el("label",null,name),i=el("input");i.name=k;i.autocomplete="off";i.spellcheck=false;i.value=k==="amount"?P.event.details.amount:P.event[k];i.oninput=check;l.append(i);form.append(l)});
+const out=el("output");form.append(out);
+let turn=0;
+async function check(){
+ const mine=++turn,e=structuredClone(P.event);
+ for(const[k]of FIELDS){const v=form.elements[k].value;if(k==="amount")e.details.amount=/^\d+$/.test(v)?+v:v;else e[k]=v}
+ if(!crypto.subtle){out.textContent="Open this page over https to compute hashes.";return}
+ const hash=hex(await sha(new TextEncoder().encode(JSON.stringify(sorted(e)))));
+ let node=new Uint8Array(await sha(join(Uint8Array.of(0),bytes(hash))));
+ for(const s of P.path){const o=bytes(s.hash);node=new Uint8Array(await sha(s.side==="left"?join(Uint8Array.of(1),o,node):join(Uint8Array.of(1),node,o)))}
+ if(mine!==turn)return;
+ const root=hex(node),good=root===P.head.root;
+ out.className=good?"ok":"no";
+ out.replaceChildren(el("b",null,good?"True. This is what was recorded.":"Not true. This is not what was recorded."),
+  el("span","hash num","computed "+root),el("br"),el("span","hash num","noted    "+P.head.root));
+}
+check();
+</script>
+</body>
+</html>

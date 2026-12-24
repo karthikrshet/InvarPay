@@ -1,0 +1,41 @@
+# docker compose up, and open http://localhost:8000
+# PostgreSQL, the API with the console, and a worker of its own.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: invarpay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-only-on-this-computer}
+      POSTGRES_DB: invarpay
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U invarpay]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    command: [invarpay, serve, --host, 0.0.0.0, --no-worker]
+    environment: &env
+      DATABASE_URL: postgresql://invarpay:${POSTGRES_PASSWORD:-only-on-this-computer}@postgres/invarpay
+      SECRET_KEY: ${SECRET_KEY:?Create one with openssl rand -hex 32, and put it into .env}
+      DEMO: ${DEMO:-1}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    build: .
+    command: [invarpay, worker]
+    environment: *env
+    healthcheck: { disable: true }
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres:

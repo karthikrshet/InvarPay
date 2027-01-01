@@ -7,7 +7,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/anek-latin": "^5.3.1",
+    "@fontsource-variable/anek-latin": "^6.0.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "next": "^16.5.3",
     "react": "^19.3.1",
